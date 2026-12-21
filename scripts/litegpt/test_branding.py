@@ -10,6 +10,16 @@ checks = {
         'APP_ARTIFACT_NAME="LiteGPT"',
         'APP_ID="com.litegpt.mobile"',
     ],
+    "modules/core/src/main/java/de/agentcodi/core/BuildIdentity.java": [
+        'public static final String APP_NAME = "LiteGPT";',
+        'public static final String APPLICATION_ID = "com.litegpt.mobile";',
+    ],
+    "scripts/check-architecture.sh": [
+        'package="com.litegpt.mobile"',
+        'APPLICATION_ID = "com.litegpt.mobile";',
+        'APP_ID="com.litegpt.mobile"',
+        'APP_ARTIFACT_NAME="LiteGPT"',
+    ],
     "app/src/main/AndroidManifest.xml": ['package="com.litegpt.mobile"'],
     "app/src/main/res/values/strings.xml": [
         '<string name="app_name" translatable="false">LiteGPT</string>'

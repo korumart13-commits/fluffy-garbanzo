@@ -10,6 +10,18 @@ REPLACEMENTS = {
         ('APP_ARTIFACT_NAME="AGENTCODI-Package"', 'APP_ARTIFACT_NAME="LiteGPT"'),
         ('APP_ID="de.agentcodi.pkg"', 'APP_ID="com.litegpt.mobile"'),
     ],
+    "modules/core/src/main/java/de/agentcodi/core/BuildIdentity.java": [
+        ('public static final String APP_NAME = "AGENTCODI Package";',
+         'public static final String APP_NAME = "LiteGPT";'),
+        ('public static final String APPLICATION_ID = "de.agentcodi.pkg";',
+         'public static final String APPLICATION_ID = "com.litegpt.mobile";'),
+    ],
+    "scripts/check-architecture.sh": [
+        ('package="de.agentcodi.pkg"', 'package="com.litegpt.mobile"'),
+        ('APPLICATION_ID = "de.agentcodi.pkg";', 'APPLICATION_ID = "com.litegpt.mobile";'),
+        ('APP_ID="de.agentcodi.pkg"', 'APP_ID="com.litegpt.mobile"'),
+        ('APP_ARTIFACT_NAME="AGENTCODI-Package"', 'APP_ARTIFACT_NAME="LiteGPT"'),
+    ],
     "app/src/main/AndroidManifest.xml": [
         ('package="de.agentcodi.pkg"', 'package="com.litegpt.mobile"'),
     ],
