@@ -1,0 +1,83 @@
+name: LiteGPT Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "litegpt/**"]
+    paths:
+      - ".gitmodules"
+      - "LITEGPT_SOURCE.json"
+      - "scripts/litegpt/**"
+      - ".github/workflows/litegpt-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: litegpt-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout LiteGPT and pinned upstream
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Install pinned Android toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils cmake curl dpkg-dev file git make ripgrep unzip zip zlib1g-dev
+
+      - name: Apply LiteGPT identity
+        run: |
+          python scripts/litegpt/apply_branding.py upstream/AGENTCODI-Package-Edition
+          python scripts/litegpt/test_branding.py upstream/AGENTCODI-Package-Edition
+
+      - name: Build and verify ARM64 APK
+        working-directory: upstream/AGENTCODI-Package-Edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./scripts/build-local.sh --sdk "$ANDROID_HOME" --ndk "$ANDROID_NDK_HOME"
+
+      - name: Upload verified APK and build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteGPT-Android-ARM64-debug
+          if-no-files-found: error
+          path: |
+            upstream/AGENTCODI-Package-Edition/output/local-apk/*.apk
+            upstream/AGENTCODI-Package-Edition/output/local-apk/*.sha256
+            upstream/AGENTCODI-Package-Edition/output/local-apk/local-build.json
+            upstream/AGENTCODI-Package-Edition/output/local-apk/package-apk-contract.json

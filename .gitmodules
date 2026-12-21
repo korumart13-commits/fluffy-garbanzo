@@ -1,0 +1,3 @@
+[submodule "upstream/AGENTCODI-Package-Edition"]
+	path = upstream/AGENTCODI-Package-Edition
+	url = https://github.com/Mcpasi/AGENTCODI-Package-Edition.git
