@@ -24,7 +24,7 @@ printf '%s  %s\n' "$APKTOOL_SHA256" "$APKTOOL_JAR" | sha256sum --check --status
 curl --fail --location --retry 3 --output "$INPUT" "$URL"
 printf '%s  %s\n' "$SHA256" "$INPUT" | sha256sum --check --status
 
-java -jar "$APKTOOL_JAR" d --force --use-aapt2 --output "$DECODED" "$INPUT"
+java -jar "$APKTOOL_JAR" d --force --output "$DECODED" "$INPUT"
 
 python3 - "$DECODED" <<'PY'
 from pathlib import Path
@@ -60,7 +60,7 @@ for directory in root.glob("smali*"):
 print(f"Patched app label in {changed} locale resource file(s).")
 PY
 
-java -jar "$APKTOOL_JAR" b --use-aapt2 "$DECODED" --output "$UNSIGNED"
+java -jar "$APKTOOL_JAR" b "$DECODED" --output "$UNSIGNED"
 zipalign -f -p 4 "$UNSIGNED" "$ALIGNED"
 keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit \
   -keypass changeit -alias litegpt -keyalg RSA -keysize 2048 -validity 10000 \
