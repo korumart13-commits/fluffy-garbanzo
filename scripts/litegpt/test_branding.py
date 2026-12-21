@@ -24,6 +24,9 @@ checks = {
         'assertEquals("LiteGPT", BuildIdentity.APP_NAME, "edition name")',
         'assertEquals("com.litegpt.mobile", BuildIdentity.APPLICATION_ID, "separate installation ID")',
     ],
+    "app/src/main/res/values-b+zh+Hans/strings.xml": [
+        '<string name="app_name" translatable="false">LiteGPT</string>',
+    ],
     "app/src/main/AndroidManifest.xml": ['package="com.litegpt.mobile"'],
     "app/src/main/res/values/strings.xml": [
         '<string name="app_name" translatable="false">LiteGPT</string>'

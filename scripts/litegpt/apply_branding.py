@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply LiteGPT branding to a checked-out AGENTCODI Package Edition tree."""
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
@@ -50,4 +51,14 @@ for rel, pairs in REPLACEMENTS.items():
             raise SystemExit(f"Expected one occurrence, found {count}: {rel}: {old}")
         data = data.replace(old, new)
     path.write_text(data, encoding="utf-8")
+# Keep translated/non-translatable app labels consistent across all Android locales.
+for strings in (ROOT / "app/src/main/res").glob("values*/strings.xml"):
+    data = strings.read_text(encoding="utf-8")
+    updated, count = re.subn(
+        r'(<string\\s+name="app_name"[^>]*>)AGENTCODI Package(</string>)',
+        r'\\1LiteGPT\\2',
+        data,
+    )
+    if count:
+        strings.write_text(updated, encoding="utf-8")
 print("LiteGPT branding applied.")
