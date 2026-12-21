@@ -2,7 +2,9 @@
   "product": "LiteGPT",
   "upstream": {
     "repository": "https://github.com/Mcpasi/AGENTCODI-Package-Edition",
-    "commit": "bbed70405ee47342a08dddee541c1057bbd81497"
+    "commit": "bbed70405ee47342a08dddee541c1057bbd81497",
+    "release": "v.0.2.2",
+    "releaseApkSha256": "50a9392da96fc09aafff1dd6f7cb59d8268c2ac09a9c28159f1570304474d40e"
   },
   "android": {
     "applicationId": "com.litegpt.mobile",
@@ -11,6 +13,8 @@
     "abi": "arm64-v8a",
     "minSdk": 29
   },
-  "integration": "pinned upstream source plus deterministic branding overlay",
-  "buildStatus": "not-yet-verified"
+  "integration": "checksum-pinned upstream release APK with deterministic manifest/resource rebranding and local signing",
+  "buildStatus": "release-repackaging-verified",
+  "deviceInstallTest": "not-yet-performed",
+  "sourceBuild": "blocked-by-upstream-private-runtime-backup-input"
 }
