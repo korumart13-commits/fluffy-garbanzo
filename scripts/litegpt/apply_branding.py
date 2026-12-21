@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Apply LiteGPT branding to a checked-out AGENTCODI Package Edition tree."""
+from pathlib import Path
+import sys
+
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+REPLACEMENTS = {
+    "scripts/build-debug-apk.sh": [
+        ('APP_NAME="AGENTCODI Package"', 'APP_NAME="LiteGPT"'),
+        ('APP_ARTIFACT_NAME="AGENTCODI-Package"', 'APP_ARTIFACT_NAME="LiteGPT"'),
+        ('APP_ID="de.agentcodi.pkg"', 'APP_ID="com.litegpt.mobile"'),
+    ],
+    "app/src/main/AndroidManifest.xml": [
+        ('package="de.agentcodi.pkg"', 'package="com.litegpt.mobile"'),
+    ],
+    "app/src/main/res/values/strings.xml": [
+        ('<string name="app_name" translatable="false">AGENTCODI Package</string>',
+         '<string name="app_name" translatable="false">LiteGPT</string>'),
+    ],
+}
+
+for rel, pairs in REPLACEMENTS.items():
+    path = ROOT / rel
+    if not path.is_file():
+        raise SystemExit(f"Required upstream file missing: {rel}")
+    data = path.read_text(encoding="utf-8")
+    for old, new in pairs:
+        count = data.count(old)
+        if count == 0:
+            if new in data:
+                continue  # idempotent rerun
+            raise SystemExit(f"Expected branding marker not found exactly: {rel}: {old}")
+        if count != 1:
+            raise SystemExit(f"Expected one occurrence, found {count}: {rel}: {old}")
+        data = data.replace(old, new)
+    path.write_text(data, encoding="utf-8")
+print("LiteGPT branding applied.")
