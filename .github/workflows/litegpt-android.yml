@@ -21,12 +21,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
-      - name: Checkout LiteGPT and pinned upstream
+      - name: Checkout LiteGPT
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -34,60 +32,33 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Configure preinstalled Android SDK
+      - name: Configure Android build tools
         shell: bash
         run: |
           set -euo pipefail
-          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
-          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools" >> "$GITHUB_PATH"
-
-      - name: Install pinned Android toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          # sdkmanager closes the input pipe after accepting all licenses; with
-          # pipefail enabled, yes can exit on SIGPIPE and falsely fail this step.
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           set +o pipefail
           yes | sdkmanager --licenses >/dev/null
           set -o pipefail
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          sdkmanager --install "build-tools;35.0.0"
 
-      - name: Install Linux build dependencies
+      - name: Install APK repackaging tool
         run: |
           sudo apt-get update
-          sudo apt-get install -y apktool build-essential binutils cmake curl dpkg-dev file git make ripgrep unzip zip zlib1g-dev
+          sudo apt-get install -y apktool unzip
 
-      - name: Apply LiteGPT identity
-        run: |
-          python scripts/litegpt/apply_branding.py upstream/AGENTCODI-Package-Edition
-          python scripts/litegpt/test_branding.py upstream/AGENTCODI-Package-Edition
+      - name: Rebrand and verify LiteGPT APK
+        run: ./scripts/litegpt/repackage_release_apk.sh
 
-      - name: Build from source, with verified release fallback
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if (cd upstream/AGENTCODI-Package-Edition && ./scripts/build-local.sh --sdk "$ANDROID_HOME" --ndk "$ANDROID_NDK_HOME"); then
-            echo "Source build succeeded."
-          else
-            echo "::warning::Pinned source build inputs are unavailable; repackaging the checksum-pinned upstream release APK."
-            ./scripts/litegpt/repackage_release_apk.sh
-          fi
-
-      - name: Upload verified APK and build evidence
+      - name: Upload LiteGPT APK and verification evidence
         uses: actions/upload-artifact@v4
         with:
-          name: LiteGPT-Android-ARM64-debug
+          name: LiteGPT-Android-ARM64
           if-no-files-found: error
           path: |
-            upstream/AGENTCODI-Package-Edition/output/local-apk/*.apk
-            upstream/AGENTCODI-Package-Edition/output/local-apk/*.sha256
-            upstream/AGENTCODI-Package-Edition/output/local-apk/local-build.json
-            upstream/AGENTCODI-Package-Edition/output/local-apk/package-apk-contract.json
+            upstream/AGENTCODI-Package-Edition/output/local-apk/LiteGPT.apk
+            upstream/AGENTCODI-Package-Edition/output/local-apk/LiteGPT.apk.sha256
             upstream/AGENTCODI-Package-Edition/output/local-apk/repackage-build.json
