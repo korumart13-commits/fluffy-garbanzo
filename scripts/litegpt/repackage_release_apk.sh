@@ -9,6 +9,9 @@ trap 'rm -rf "$WORK"' EXIT
 
 URL="https://github.com/Mcpasi/AGENTCODI-Package-Edition/releases/download/v.0.2.2/AGENTCODI-Package-0.2.2-arm64-v8a-release.apk"
 SHA256="50a9392da96fc09aafff1dd6f7cb59d8268c2ac09a9c28159f1570304474d40e"
+APKTOOL_URL="https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar"
+APKTOOL_SHA256="66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa"
+APKTOOL_JAR="$WORK/apktool.jar"
 INPUT="$WORK/upstream.apk"
 DECODED="$WORK/decoded"
 UNSIGNED="$WORK/LiteGPT-unsigned.apk"
@@ -16,10 +19,12 @@ ALIGNED="$WORK/LiteGPT-aligned.apk"
 KEYSTORE="$WORK/litegpt-debug.keystore"
 
 mkdir -p "$OUT"
+curl --fail --location --retry 3 --output "$APKTOOL_JAR" "$APKTOOL_URL"
+printf '%s  %s\n' "$APKTOOL_SHA256" "$APKTOOL_JAR" | sha256sum --check --status
 curl --fail --location --retry 3 --output "$INPUT" "$URL"
 printf '%s  %s\n' "$SHA256" "$INPUT" | sha256sum --check --status
 
-apktool d --force --use-aapt2 --output "$DECODED" "$INPUT"
+java -jar "$APKTOOL_JAR" d --force --use-aapt2 --output "$DECODED" "$INPUT"
 
 python3 - "$DECODED" <<'PY'
 from pathlib import Path
@@ -55,7 +60,7 @@ for directory in root.glob("smali*"):
 print(f"Patched app label in {changed} locale resource file(s).")
 PY
 
-apktool b --use-aapt2 "$DECODED" --output "$UNSIGNED"
+java -jar "$APKTOOL_JAR" b --use-aapt2 "$DECODED" --output "$UNSIGNED"
 zipalign -f -p 4 "$UNSIGNED" "$ALIGNED"
 keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit \
   -keypass changeit -alias litegpt -keyalg RSA -keysize 2048 -validity 10000 \
