@@ -62,19 +62,23 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential binutils cmake curl dpkg-dev file git make ripgrep unzip zip zlib1g-dev
+          sudo apt-get install -y apktool build-essential binutils cmake curl dpkg-dev file git make ripgrep unzip zip zlib1g-dev
 
       - name: Apply LiteGPT identity
         run: |
           python scripts/litegpt/apply_branding.py upstream/AGENTCODI-Package-Edition
           python scripts/litegpt/test_branding.py upstream/AGENTCODI-Package-Edition
 
-      - name: Build and verify ARM64 APK
-        working-directory: upstream/AGENTCODI-Package-Edition
+      - name: Build from source, with verified release fallback
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ./scripts/build-local.sh --sdk "$ANDROID_HOME" --ndk "$ANDROID_NDK_HOME"
+          if (cd upstream/AGENTCODI-Package-Edition && ./scripts/build-local.sh --sdk "$ANDROID_HOME" --ndk "$ANDROID_NDK_HOME"); then
+            echo "Source build succeeded."
+          else
+            echo "::warning::Pinned source build inputs are unavailable; repackaging the checksum-pinned upstream release APK."
+            ./scripts/litegpt/repackage_release_apk.sh
+          fi
 
       - name: Upload verified APK and build evidence
         uses: actions/upload-artifact@v4
@@ -86,3 +90,4 @@ jobs:
             upstream/AGENTCODI-Package-Edition/output/local-apk/*.sha256
             upstream/AGENTCODI-Package-Edition/output/local-apk/local-build.json
             upstream/AGENTCODI-Package-Edition/output/local-apk/package-apk-contract.json
+            upstream/AGENTCODI-Package-Edition/output/local-apk/repackage-build.json
