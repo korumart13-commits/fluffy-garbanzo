@@ -1,0 +1,16 @@
+{
+  "product": "LiteGPT",
+  "upstream": {
+    "repository": "https://github.com/Mcpasi/AGENTCODI-Package-Edition",
+    "commit": "bbed70405ee47342a08dddee541c1057bbd81497"
+  },
+  "android": {
+    "applicationId": "com.litegpt.mobile",
+    "displayName": "LiteGPT",
+    "artifactName": "LiteGPT",
+    "abi": "arm64-v8a",
+    "minSdk": 29
+  },
+  "integration": "pinned upstream source plus deterministic branding overlay",
+  "buildStatus": "not-yet-verified"
+}
