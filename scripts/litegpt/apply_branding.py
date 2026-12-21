@@ -22,6 +22,10 @@ REPLACEMENTS = {
         ('APP_ID="de.agentcodi.pkg"', 'APP_ID="com.litegpt.mobile"'),
         ('APP_ARTIFACT_NAME="AGENTCODI-Package"', 'APP_ARTIFACT_NAME="LiteGPT"'),
     ],
+    "tests/java/de/agentcodi/tests/BuildIdentityTest.java": [
+        ('"AGENTCODI Package"', '"LiteGPT"'),
+        ('"de.agentcodi.pkg"', '"com.litegpt.mobile"'),
+    ],
     "app/src/main/AndroidManifest.xml": [
         ('package="de.agentcodi.pkg"', 'package="com.litegpt.mobile"'),
     ],
