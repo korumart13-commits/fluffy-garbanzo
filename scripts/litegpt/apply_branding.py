@@ -55,8 +55,8 @@ for rel, pairs in REPLACEMENTS.items():
 for strings in (ROOT / "app/src/main/res").glob("values*/strings.xml"):
     data = strings.read_text(encoding="utf-8")
     updated, count = re.subn(
-        r'(<string\\s+name="app_name"[^>]*>)AGENTCODI Package(</string>)',
-        r'\\1LiteGPT\\2',
+        r'(<string\s+name="app_name"[^>]*>)AGENTCODI Package(</string>)',
+        r'\1LiteGPT\2',
         data,
     )
     if count:
