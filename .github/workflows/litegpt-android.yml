@@ -5,6 +5,7 @@ on:
   push:
     branches: [main, "litegpt/**"]
     paths:
+      - "README.md"
       - ".gitmodules"
       - "LITEGPT_SOURCE.json"
       - "scripts/litegpt/**"
