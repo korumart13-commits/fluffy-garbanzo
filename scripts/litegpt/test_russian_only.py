@@ -13,6 +13,7 @@ def read(rel):
 ui = read("modules/core/src/main/java/de/agentcodi/core/UiLanguage.java")
 app_language = read("app/src/main/java/de/agentcodi/app/AppLanguage.java")
 settings = read("app/src/main/java/de/agentcodi/app/SettingsActivity.java")
+main = read("app/src/main/java/de/agentcodi/app/MainActivity.java")
 locales = read("app/src/main/res/xml/locales_config.xml")
 ru = read("app/src/main/res/values-ru/strings.xml")
 
@@ -23,7 +24,11 @@ checks = {
     "Only Russian appears in the settings picker": "new UiLanguage[] { UiLanguage.RUSSIAN }" in settings,
     "Android locale picker only declares Russian": locales.count('<locale android:name="ru" />') == 1 and '<locale android:name="en" />' not in locales and '<locale android:name="de" />' not in locales,
     "Russian locale resources exist": "Язык приложения" in ru and "Русский" in ru,
-    "ChatGPT login explains that runtime must be started": "R.string.account_runtime_required" in settings,
+    "ChatGPT OAuth is started automatically after runtime is ready": "ensureAutomaticChatGptLogin(runtime, session)" in main and "AgentRuntimeService.startChatGptLogin();" in main,
+    "Runtime auto-starts when LiteGPT opens": "startForegroundService(runtimeIntent);" in main and "createLaunchIntent(" in main,
+    "Automatic OAuth only opens trusted HTTPS OpenAI/ChatGPT URLs": "isTrustedAutomaticLoginUrl(loginUrl)" in main and '"https".equalsIgnoreCase(uri.getScheme())' in main,
+    "API-key entry is hidden": "apiKeyInput.setVisibility(View.GONE);" in settings and "apiKeyLoginButton.setVisibility(View.GONE);" in settings,
+    "ChatGPT login guard explains runtime prerequisite": "R.string.account_runtime_required" in settings,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
