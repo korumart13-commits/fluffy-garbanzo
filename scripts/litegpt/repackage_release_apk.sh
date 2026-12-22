@@ -97,7 +97,7 @@ target.write_text(json.dumps({
     "wirelessAdbIntegration": False,
     "rootAccess": False,
     "note": "The current APK is sandboxed and does not have phone-wide debugging access."
-}, indent=2) + "\\n", encoding="utf-8")
+}, indent=2) + "\n", encoding="utf-8")
 print("Permission audit passed: exactly six expected Android permissions; no Shizuku, ADB or root access.")
 PY
 sha256sum "$OUT/LiteGPT.apk" > "$OUT/LiteGPT.apk.sha256"
