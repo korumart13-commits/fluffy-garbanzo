@@ -59,3 +59,4 @@ jobs:
             upstream/AGENTCODI-Package-Edition/output/local-apk/LiteGPT.apk
             upstream/AGENTCODI-Package-Edition/output/local-apk/LiteGPT.apk.sha256
             upstream/AGENTCODI-Package-Edition/output/local-apk/repackage-build.json
+            upstream/AGENTCODI-Package-Edition/output/local-apk/permissions-audit.json
