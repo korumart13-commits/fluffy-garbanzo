@@ -90,12 +90,12 @@ print("Russian-only language selector and ChatGPT runtime guard applied.")
 # remains owned by SettingsActivity, as required by the upstream architecture checks.
 replace_once(
     "app/src/main/java/de/agentcodi/app/MainActivity.java",
-    "    private boolean destroyed;\\n",
-    "    private boolean destroyed;\\n    private boolean automaticAccountSettingsLaunched;\\n"
+    "    private boolean destroyed;\n",
+    "    private boolean destroyed;\n    private boolean automaticAccountSettingsLaunched;\n"
 )
 replace_once(
     "app/src/main/java/de/agentcodi/app/MainActivity.java",
-    "            startupState.complete();\\n",
+    "            startupState.complete();\n",
     """            startupState.complete();
             if (AgentRuntimeService.snapshot().getPhase().canStart()) {
                 Intent runtimeIntent = AgentRuntimeService.createLaunchIntent(
@@ -107,12 +107,12 @@ replace_once(
 )
 replace_once(
     "app/src/main/java/de/agentcodi/app/MainActivity.java",
-    "        renderStatus(runtime, session);\\n",
-    "        renderStatus(runtime, session);\\n        openAutomaticAccountSettings(runtime, session);\\n"
+    "        renderStatus(runtime, session);\n",
+    "        renderStatus(runtime, session);\n        openAutomaticAccountSettings(runtime, session);\n"
 )
 replace_once(
     "app/src/main/java/de/agentcodi/app/MainActivity.java",
-    "    private void renderStatus(RuntimeSnapshot runtime, CodexSessionSnapshot session) {\\n",
+    "    private void renderStatus(RuntimeSnapshot runtime, CodexSessionSnapshot session) {\n",
     """    private void openAutomaticAccountSettings(
         RuntimeSnapshot runtime,
         CodexSessionSnapshot session
@@ -138,17 +138,17 @@ replace_once(
 # SettingsActivity owns OAuth initiation and browser handoff.
 replace_once(
     "app/src/main/java/de/agentcodi/app/SettingsActivity.java",
-    '    private String currentLoginUrl = "";\\n',
-    '    private String currentLoginUrl = "";\\n    private boolean automaticOAuthStarted;\\n    private boolean automaticOAuthUrlOpened;\\n'
+    '    private String currentLoginUrl = "";\n',
+    '    private String currentLoginUrl = "";\n    private boolean automaticOAuthStarted;\n    private boolean automaticOAuthUrlOpened;\n'
 )
 replace_once(
     "app/src/main/java/de/agentcodi/app/SettingsActivity.java",
-    "        currentLoginUrl = session.getLoginUrl();\\n",
-    "        currentLoginUrl = session.getLoginUrl();\\n        ensureAutomaticChatGptLogin(runtime, session);\\n"
+    "        currentLoginUrl = session.getLoginUrl();\n",
+    "        currentLoginUrl = session.getLoginUrl();\n        ensureAutomaticChatGptLogin(runtime, session);\n"
 )
 replace_once(
     "app/src/main/java/de/agentcodi/app/SettingsActivity.java",
-    "    private void openCurrentLoginUrl() {\\n",
+    "    private void openCurrentLoginUrl() {\n",
     """    private void ensureAutomaticChatGptLogin(
         RuntimeSnapshot runtime,
         CodexSessionSnapshot session
@@ -180,8 +180,8 @@ replace_once(
 # API-key entry remains hidden for the account-only OAuth flow.
 replace_once(
     "app/src/main/java/de/agentcodi/app/SettingsActivity.java",
-    "        apiKeyInput.setVisibility(showLogin ? View.VISIBLE : View.GONE);\\n        apiKeyLoginButton.setVisibility(showLogin ? View.VISIBLE : View.GONE);",
-    "        apiKeyInput.setVisibility(View.GONE);\\n        apiKeyLoginButton.setVisibility(View.GONE);"
+    "        apiKeyInput.setVisibility(showLogin ? View.VISIBLE : View.GONE);\n        apiKeyLoginButton.setVisibility(showLogin ? View.VISIBLE : View.GONE);",
+    "        apiKeyInput.setVisibility(View.GONE);\n        apiKeyLoginButton.setVisibility(View.GONE);"
 )
 # API key input remains unsupported for the requested account-only flow.
 replace_once(
