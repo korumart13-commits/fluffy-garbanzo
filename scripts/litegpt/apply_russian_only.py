@@ -189,3 +189,28 @@ replace_once(
     "        apiKeyInput.setVisibility(showLogin ? View.VISIBLE : View.GONE);\n        apiKeyLoginButton.setVisibility(showLogin ? View.VISIBLE : View.GONE);",
     "        apiKeyInput.setVisibility(View.GONE);\n        apiKeyLoginButton.setVisibility(View.GONE);"
 )
+
+# The upstream architecture checker enforces its original three-language product.
+# Replace only that locale-policy gate with LiteGPT's explicit Russian-only contract;
+# all unrelated architecture and security checks remain intact.
+architecture = ROOT / "scripts/check-architecture.sh"
+arch_data = architecture.read_text(encoding="utf-8")
+start = 'default_strings="$PROJECT_ROOT/app/src/main/res/values/strings.xml"'
+end_marker = '\n\nui_theme="$PROJECT_ROOT/app/src/main/java/de/agentcodi/app/UiTheme.java"'
+if start in arch_data:
+    start_at = arch_data.index(start)
+    end_at = arch_data.index(end_marker, start_at)
+    russian_contract = '''locales_config="$PROJECT_ROOT/app/src/main/res/xml/locales_config.xml"
+app_language="$PROJECT_ROOT/app/src/main/java/de/agentcodi/app/AppLanguage.java"
+settings_activity="$PROJECT_ROOT/app/src/main/java/de/agentcodi/app/SettingsActivity.java"
+if ! rg -q '<locale android:name="ru"' "$locales_config" \\
+    || ! rg -q 'android:localeConfig="@xml/locales_config"' "$PROJECT_ROOT/app/src/main/AndroidManifest.xml" \\
+    || ! rg -q 'return UiLanguage.RUSSIAN;' "$app_language" \\
+    || ! rg -Fq 'new UiLanguage[] { UiLanguage.RUSSIAN }' "$settings_activity"; then
+  echo "LiteGPT Russian-only locale selection contract is incomplete." >&2
+  exit 1
+fi'''
+    arch_data = arch_data[:start_at] + russian_contract + arch_data[end_at:]
+elif 'LiteGPT Russian-only locale selection contract is incomplete.' not in arch_data:
+    raise SystemExit("Could not locate upstream locale-policy gate in architecture checker")
+architecture.write_text(arch_data, encoding="utf-8")
