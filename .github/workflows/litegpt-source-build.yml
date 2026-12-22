@@ -38,9 +38,20 @@ jobs:
           python-version: "3.12"
 
       - name: Install native build prerequisites
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake make binutils dpkg-dev zip ripgrep
+          set -euo pipefail
+          missing=()
+          for tool in cmake make readelf dpkg-deb zip rg; do
+            command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+          done
+          if ((\${#missing[@]})); then
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 update
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 install -y cmake make binutils dpkg-dev zip ripgrep
+          fi
+          for tool in cmake make readelf dpkg-deb zip rg; do
+            command -v "$tool" >/dev/null 2>&1 || { echo "Missing required build tool: $tool" >&2; exit 1; }
+          done
 
       - name: Install Android SDK and pinned NDK
         shell: bash
