@@ -67,6 +67,7 @@ if [[ -n "${LITEGPT_KEYSTORE_BASE64:-}" ]]; then
   : "${LITEGPT_KEYSTORE_PASSWORD:?Set LITEGPT_KEYSTORE_PASSWORD with LITEGPT_KEYSTORE_BASE64}"
   printf '%s' "$LITEGPT_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
   SIGNING_ALIAS="${LITEGPT_KEY_ALIAS:-litegpt}"
+  SIGNING_STORE_PASSWORD="$LITEGPT_KEYSTORE_PASSWORD"
   SIGNING_PASSWORD="${LITEGPT_KEY_PASSWORD:-$LITEGPT_KEYSTORE_PASSWORD}"
   SIGNING_MODE="stable-protected-key"
 else
@@ -74,9 +75,10 @@ else
     -keypass changeit -alias litegpt -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=LiteGPT, OU=Android, O=LiteGPT, L=Unknown, ST=Unknown, C=US"
   SIGNING_ALIAS="litegpt"
+  SIGNING_STORE_PASSWORD="changeit"
   SIGNING_PASSWORD="changeit"
 fi
-apksigner sign --ks "$KEYSTORE" --ks-pass "pass:$LITEGPT_KEYSTORE_PASSWORD" \
+apksigner sign --ks "$KEYSTORE" --ks-pass "pass:$SIGNING_STORE_PASSWORD" \
   --key-pass "pass:$SIGNING_PASSWORD" --ks-key-alias "$SIGNING_ALIAS" \
   --out "$OUT/LiteGPT.apk" "$ALIGNED"
 apksigner verify --verbose "$OUT/LiteGPT.apk"
