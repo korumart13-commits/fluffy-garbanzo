@@ -62,10 +62,22 @@ PY
 
 java -jar "$APKTOOL_JAR" b "$DECODED" --output "$UNSIGNED"
 zipalign -f -p 4 "$UNSIGNED" "$ALIGNED"
-keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit \
-  -keypass changeit -alias litegpt -keyalg RSA -keysize 2048 -validity 10000 \
-  -dname "CN=LiteGPT, OU=Android, O=LiteGPT, L=Unknown, ST=Unknown, C=US"
-apksigner sign --ks "$KEYSTORE" --ks-pass pass:changeit --key-pass pass:changeit \
+SIGNING_MODE="ephemeral-debug-key"
+if [[ -n "${LITEGPT_KEYSTORE_BASE64:-}" ]]; then
+  : "${LITEGPT_KEYSTORE_PASSWORD:?Set LITEGPT_KEYSTORE_PASSWORD with LITEGPT_KEYSTORE_BASE64}"
+  printf '%s' "$LITEGPT_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+  SIGNING_ALIAS="${LITEGPT_KEY_ALIAS:-litegpt}"
+  SIGNING_PASSWORD="${LITEGPT_KEY_PASSWORD:-$LITEGPT_KEYSTORE_PASSWORD}"
+  SIGNING_MODE="stable-protected-key"
+else
+  keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit \
+    -keypass changeit -alias litegpt -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=LiteGPT, OU=Android, O=LiteGPT, L=Unknown, ST=Unknown, C=US"
+  SIGNING_ALIAS="litegpt"
+  SIGNING_PASSWORD="changeit"
+fi
+apksigner sign --ks "$KEYSTORE" --ks-pass "pass:$LITEGPT_KEYSTORE_PASSWORD" \
+  --key-pass "pass:$SIGNING_PASSWORD" --ks-key-alias "$SIGNING_ALIAS" \
   --out "$OUT/LiteGPT.apk" "$ALIGNED"
 apksigner verify --verbose "$OUT/LiteGPT.apk"
 aapt dump badging "$OUT/LiteGPT.apk" > "$WORK/badging.txt"
@@ -111,7 +123,7 @@ cat > "$OUT/repackage-build.json" <<EOF
   "applicationId": "com.litegpt.mobile",
   "displayName": "LiteGPT",
   "abi": "arm64-v8a",
-  "signature": "new local debug signing key",
+  "signature": "$SIGNING_MODE",
   "permissionAudit": "passed; see permissions-audit.json",
   "limitations": [
     "Fallback repackages the upstream release binary; it does not rebuild application code from source.",
