@@ -25,3 +25,10 @@ The verified LiteGPT APK is produced by decoding the checksum-pinned upstream AP
 **Important limitation:** this is a rebranded upstream release binary, not a fresh source compilation. Upstream coding, terminal, editor, Git and runtime behavior are retained. The app has not yet been installed and exercised on a physical Android device.
 
 LiteGPT is an independent community adaptation, not an official OpenAI application. Preserve upstream licenses, notices and third-party source obligations; see `LITEGPT_NOTICES.md`.
+
+
+## Russian-only interface and ChatGPT sign-in
+
+The pinned upstream source now has a LiteGPT overlay that makes Russian the only selectable app language, declares the Android app locale as Russian, and adds a clear message when ChatGPT sign-in is attempted before the Codex runtime is ready. CI checks this source overlay against the pinned upstream tree.
+
+**This source change is not yet present in the downloadable APK.** The current APK is still the verified repackage of the upstream release binary; the source build remains blocked by an unavailable upstream runtime dependency. Do not treat the Russian-only menu or the login guard as installed until a source-built APK passes CI and device testing. See [the Russian-only source patch](scripts/litegpt/apply_russian_only.py) and [ChatGPT sign-in troubleshooting](docs/OPENAI_SIGNIN_TROUBLESHOOTING_RU.md).
