@@ -20,7 +20,7 @@ LiteGPT uses Android's supported permission model. The current repackaged APK ha
 - Repackaged upstream release: `v.0.2.2`
 - Upstream APK SHA-256: `50a9392da96fc09aafff1dd6f7cb59d8268c2ac09a9c28159f1570304474d40e`
 
-The verified LiteGPT APK is produced by decoding the checksum-pinned upstream APK, changing the display name to LiteGPT and application ID to `com.litegpt.mobile`, rebuilding, aligning and signing it. The package name and app label are verified with Android build tools; the APK signature is verified after signing.
+The verified LiteGPT APK is produced by decoding the checksum-pinned upstream APK, changing the display name to LiteGPT and application ID to `com.litegpt.mobile`, rebuilding, aligning and signing it. The package name and app label are verified with Android build tools; the APK signature is verified after signing. CI also checks the exact requested Android permission set and uploads a machine-readable permission audit.\n\nFor repeatable in-place APK updates, configure the GitHub Actions repository secrets `LITEGPT_KEYSTORE_BASE64` (base64-encoded private JKS/PKCS12 keystore) and `LITEGPT_KEYSTORE_PASSWORD`; optionally set `LITEGPT_KEY_PASSWORD` and the repository variable `LITEGPT_KEY_ALIAS`. Keep the keystore private and back it up securely. Without these secrets, CI uses a temporary signing key, so later APK updates may require uninstalling the previous build first.
 
 **Important limitation:** this is a rebranded upstream release binary, not a fresh source compilation. Upstream coding, terminal, editor, Git and runtime behavior are retained. The app has not yet been installed and exercised on a physical Android device.
 
