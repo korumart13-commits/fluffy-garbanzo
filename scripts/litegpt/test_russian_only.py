@@ -24,9 +24,10 @@ checks = {
     "Only Russian appears in the settings picker": "new UiLanguage[] { UiLanguage.RUSSIAN }" in settings,
     "Android locale picker only declares Russian": locales.count('<locale android:name="ru" />') == 1 and '<locale android:name="en" />' not in locales and '<locale android:name="de" />' not in locales,
     "Russian locale resources exist": "Язык приложения" in ru and "Русский" in ru,
-    "ChatGPT OAuth is started automatically after runtime is ready": "ensureAutomaticChatGptLogin(runtime, session)" in main and "AgentRuntimeService.startChatGptLogin();" in main,
+    "Main screen routes first-time account setup into SettingsActivity": "openAutomaticAccountSettings(runtime, session)" in main and "SettingsActivity.class" in main and "litegpt_auto_signin" in main,
     "Runtime auto-starts when LiteGPT opens": "startForegroundService(runtimeIntent);" in main and "createLaunchIntent(" in main,
-    "Automatic OAuth only opens trusted HTTPS OpenAI/ChatGPT URLs": "isTrustedAutomaticLoginUrl(loginUrl)" in main and '"https".equalsIgnoreCase(uri.getScheme())' in main,
+    "OAuth initiation remains inside SettingsActivity": "ensureAutomaticChatGptLogin(runtime, session)" in settings and "AgentRuntimeService.startChatGptLogin();" in settings and "AgentRuntimeService.startChatGptLogin();" not in main,
+    "Automatic OAuth uses the existing trusted-login URL validator": "automaticOAuthUrlOpened" in settings and "openCurrentLoginUrl();" in settings and "isTrustedLoginUrl(currentLoginUrl)" in settings,
     "API-key entry is hidden": "apiKeyInput.setVisibility(View.GONE);" in settings and "apiKeyLoginButton.setVisibility(View.GONE);" in settings,
     "ChatGPT login guard explains runtime prerequisite": "R.string.account_runtime_required" in settings,
 }
