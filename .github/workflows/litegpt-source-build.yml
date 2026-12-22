@@ -52,7 +52,9 @@ jobs:
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
           export PATH="$SDK/cmdline-tools/latest/bin:$PATH"
+          set +o pipefail
           yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
           sdkmanager --install "platform-tools" "build-tools;35.0.0" "ndk;28.2.13676358"
 
       - name: Apply LiteGPT branding and Russian-only automatic sign-in overlay
@@ -65,11 +67,10 @@ jobs:
 
       - name: Compile source APK from pinned sources
         shell: bash
-        env:
-          AGENTCODI_JAVA_HOME: ${{ env.JAVA_HOME }}
-          AGENTCODI_CACHE_DIR: ${{ github.workspace }}/.cache/android
         run: |
           set -euo pipefail
+          export AGENTCODI_JAVA_HOME="$JAVA_HOME"
+          export AGENTCODI_CACHE_DIR="$GITHUB_WORKSPACE/.cache/android"
           bash ./upstream/AGENTCODI-Package-Edition/scripts/build-local.sh \
             --ndk "$ANDROID_HOME/ndk/28.2.13676358" \
             --output-dir "$GITHUB_WORKSPACE/output/litegpt-source-apk"
