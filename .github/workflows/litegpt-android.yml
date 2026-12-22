@@ -48,6 +48,11 @@ jobs:
           sdkmanager --install "build-tools;35.0.0"
 
       - name: Rebrand and verify LiteGPT APK
+        env:
+          LITEGPT_KEYSTORE_BASE64: ${{ secrets.LITEGPT_KEYSTORE_BASE64 }}
+          LITEGPT_KEYSTORE_PASSWORD: ${{ secrets.LITEGPT_KEYSTORE_PASSWORD }}
+          LITEGPT_KEY_PASSWORD: ${{ secrets.LITEGPT_KEY_PASSWORD }}
+          LITEGPT_KEY_ALIAS: ${{ vars.LITEGPT_KEY_ALIAS }}
         run: bash ./scripts/litegpt/repackage_release_apk.sh
 
       - name: Upload LiteGPT APK and verification evidence
