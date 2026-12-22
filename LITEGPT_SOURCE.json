@@ -19,14 +19,14 @@
     }
   },
   "integration": "checksum-pinned upstream release APK with deterministic manifest/resource rebranding and local signing",
-  "buildStatus": "release-repackaging-verified",
+  "buildStatus": "upstream-release-repackaging-verified; source-overlay-static-tests-passed; source-built-apk-pending",
   "deviceInstallTest": "not-yet-performed",
   "sourceBuild": "blocked-by-upstream-private-runtime-backup-input",
   "sourceOverlay": {
     "russianOnlyUi": {
       "script": "scripts/litegpt/apply_russian_only.py",
       "staticTests": "scripts/litegpt/test_russian_only.py",
-      "status": "source-overlay-updated; CI-pending; not-in-current-release-apk"
+      "status": "source-overlay-updated; static-CI-passed; not-in-current-release-apk"
     },
     "chatGptSignIn": {
       "automaticRuntimeStart": "MainActivity starts Codex runtime on app launch",
@@ -36,7 +36,7 @@
         "openai.com",
         "chatgpt.com"
       ],
-      "status": "source-overlay-updated; CI-pending; not-in-current-release-apk"
+      "status": "source-overlay-updated; static-CI-passed; not-in-current-release-apk"
     }
   }
 }
