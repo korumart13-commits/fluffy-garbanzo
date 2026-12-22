@@ -11,7 +11,12 @@
     "displayName": "LiteGPT",
     "artifactName": "LiteGPT",
     "abi": "arm64-v8a",
-    "minSdk": 29
+    "minSdk": 29,
+    "deviceDebugAccess": {
+      "currentApk": "sandboxed; no Shizuku, Wireless ADB or root integration",
+      "permissionAudit": "strict allowlist verification in CI",
+      "roadmap": "docs/ANDROID_DIAGNOSTICS_ROADMAP_RU.md"
+    }
   },
   "integration": "checksum-pinned upstream release APK with deterministic manifest/resource rebranding and local signing",
   "buildStatus": "release-repackaging-verified",
