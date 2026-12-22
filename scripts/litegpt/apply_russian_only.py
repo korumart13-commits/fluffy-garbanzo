@@ -200,10 +200,14 @@ end_marker = '\n\nui_theme="$PROJECT_ROOT/app/src/main/java/de/agentcodi/app/UiT
 if start in arch_data:
     start_at = arch_data.index(start)
     end_at = arch_data.index(end_marker, start_at)
-    russian_contract = '''locales_config="$PROJECT_ROOT/app/src/main/res/xml/locales_config.xml"
+    russian_contract = '''default_strings="$PROJECT_ROOT/app/src/main/res/values/strings.xml"
+german_strings="$PROJECT_ROOT/app/src/main/res/values-de/strings.xml"
+chinese_strings="$PROJECT_ROOT/app/src/main/res/values-b+zh+Hans/strings.xml"
+locales_config="$PROJECT_ROOT/app/src/main/res/xml/locales_config.xml"
 app_language="$PROJECT_ROOT/app/src/main/java/de/agentcodi/app/AppLanguage.java"
 settings_activity="$PROJECT_ROOT/app/src/main/java/de/agentcodi/app/SettingsActivity.java"
 if ! rg -q '<locale android:name="ru"' "$locales_config" \\
+    || rg -q '<locale android:name="(en|de|zh-Hans)"' "$locales_config" \\
     || ! rg -q 'android:localeConfig="@xml/locales_config"' "$PROJECT_ROOT/app/src/main/AndroidManifest.xml" \\
     || ! rg -q 'return UiLanguage.RUSSIAN;' "$app_language" \\
     || ! rg -Fq 'new UiLanguage[] { UiLanguage.RUSSIAN }' "$settings_activity"; then
