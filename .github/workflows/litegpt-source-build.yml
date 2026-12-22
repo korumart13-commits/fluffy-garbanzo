@@ -45,7 +45,7 @@ jobs:
           for tool in cmake make readelf dpkg-deb zip rg; do
             command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
           done
-          if ((\${#missing[@]})); then
+          if [ "${#missing[@]}" -gt 0 ]; then
             sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 update
             sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 install -y cmake make binutils dpkg-dev zip ripgrep
           fi
