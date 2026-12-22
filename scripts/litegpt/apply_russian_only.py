@@ -85,3 +85,88 @@ ru.write_text("""<?xml version="1.0" encoding="utf-8"?>
 </resources>
 """, encoding="utf-8")
 print("Russian-only language selector and ChatGPT runtime guard applied.")
+
+# Start the local Codex runtime automatically when the app opens. Package Edition
+# resolves its compatibility launch identifier to its built-in Full Access mode.
+replace_once(
+    "app/src/main/java/de/agentcodi/app/MainActivity.java",
+    "import android.content.Intent;\n",
+    "import android.content.Intent;\nimport android.net.Uri;\n"
+)
+replace_once(
+    "app/src/main/java/de/agentcodi/app/MainActivity.java",
+    "    private boolean destroyed;\n",
+    "    private boolean destroyed;\n    private boolean automaticLoginStarted;\n    private boolean automaticLoginUrlOpened;\n"
+)
+replace_once(
+    "app/src/main/java/de/agentcodi/app/MainActivity.java",
+    "            startupState.complete();\n",
+    """            startupState.complete();
+            // The runtime starts with the app; no manual Settings launch is needed.
+            if (AgentRuntimeService.snapshot().getPhase().canStart()) {
+                Intent runtimeIntent = AgentRuntimeService.createLaunchIntent(
+                    this, "compatibility", false, false, false
+                );
+                startForegroundService(runtimeIntent);
+            }
+"""
+)
+replace_once(
+    "app/src/main/java/de/agentcodi/app/MainActivity.java",
+    "        renderStatus(runtime, session);\n",
+    "        renderStatus(runtime, session);\n        ensureAutomaticChatGptLogin(runtime, session);\n"
+)
+replace_once(
+    "app/src/main/java/de/agentcodi/app/MainActivity.java",
+    "    private void renderStatus(RuntimeSnapshot runtime, CodexSessionSnapshot session) {\n",
+    """    private void ensureAutomaticChatGptLogin(
+        RuntimeSnapshot runtime,
+        CodexSessionSnapshot session
+    ) {
+        if (runtime.getPhase() != RuntimePhase.READY || !session.isReady()
+            || session.isSignedIn() || !session.requiresOpenaiAuth()) {
+            return;
+        }
+        if (!automaticLoginStarted && !session.isLoginPending()) {
+            automaticLoginStarted = true;
+            AgentRuntimeService.startChatGptLogin();
+            return;
+        }
+        String loginUrl = session.getLoginUrl();
+        if (automaticLoginUrlOpened || loginUrl == null || loginUrl.isEmpty()
+            || !isTrustedAutomaticLoginUrl(loginUrl)) {
+            return;
+        }
+        try {
+            automaticLoginUrlOpened = true;
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(loginUrl)));
+        } catch (Throwable error) {
+            automaticLoginUrlOpened = false;
+            persistCrash("automatic-chatgpt-login", error);
+        }
+    }
+
+    private static boolean isTrustedAutomaticLoginUrl(String value) {
+        if (value == null || value.length() > 8192) {
+            return false;
+        }
+        Uri uri = Uri.parse(value);
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null
+            || uri.getUserInfo() != null) {
+            return false;
+        }
+        String lowerHost = host.toLowerCase(java.util.Locale.ROOT);
+        return lowerHost.equals("openai.com") || lowerHost.endsWith(".openai.com")
+            || lowerHost.equals("chatgpt.com") || lowerHost.endsWith(".chatgpt.com");
+    }
+
+    private void renderStatus(RuntimeSnapshot runtime, CodexSessionSnapshot session) {
+"""
+)
+# API key input remains unsupported for the requested account-only flow.
+replace_once(
+    "app/src/main/java/de/agentcodi/app/SettingsActivity.java",
+    "        apiKeyInput.setVisibility(showLogin ? View.VISIBLE : View.GONE);\n        apiKeyLoginButton.setVisibility(showLogin ? View.VISIBLE : View.GONE);",
+    "        apiKeyInput.setVisibility(View.GONE);\n        apiKeyLoginButton.setVisibility(View.GONE);"
+)
