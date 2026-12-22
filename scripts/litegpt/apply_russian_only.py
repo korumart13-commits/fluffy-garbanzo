@@ -71,6 +71,29 @@ for key, value in [
         data = data.replace("</resources>", f'    <string name="{key}">{value}</string>\n</resources>')
 strings.write_text(data, encoding="utf-8")
 
+# Upstream resource-completeness tests still validate every shipped translation.
+# Keep those resource tables complete while exposing only Russian in LiteGPT.
+for rel, translations in [
+    ("app/src/main/res/values-de/strings.xml", {
+        "language_russian": "Russisch",
+        "account_runtime_required": "Starte zuerst die Codex-Umgebung in den Einstellungen und wiederhole danach die Anmeldung über ChatGPT.",
+    }),
+    ("app/src/main/res/values-b+zh+Hans/strings.xml", {
+        "language_russian": "俄语",
+        "account_runtime_required": "请先在设置中启动 Codex 运行环境，然后重试 ChatGPT 登录。",
+    }),
+]:
+    resource_file = ROOT / rel
+    resource_data = resource_file.read_text(encoding="utf-8")
+    for key, value in translations.items():
+        marker = f'<string name="{key}">'
+        if marker not in resource_data:
+            resource_data = resource_data.replace(
+                "</resources>",
+                f'    <string name="{key}">{value}</string>\\n</resources>'
+            )
+    resource_file.write_text(resource_data, encoding="utf-8")
+
 ru = ROOT / "app/src/main/res/values-ru/strings.xml"
 ru.parent.mkdir(parents=True, exist_ok=True)
 ru.write_text("""<?xml version="1.0" encoding="utf-8"?>
