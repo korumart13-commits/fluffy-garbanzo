@@ -16,6 +16,7 @@ settings = read("app/src/main/java/de/agentcodi/app/SettingsActivity.java")
 main = read("app/src/main/java/de/agentcodi/app/MainActivity.java")
 locales = read("app/src/main/res/xml/locales_config.xml")
 ru = read("app/src/main/res/values-ru/strings.xml")
+architecture = read("scripts/check-architecture.sh")
 
 checks = {
     "Russian locale exists in language model": 'RUSSIAN("russian", "ru")' in ui,
@@ -30,6 +31,7 @@ checks = {
     "Automatic OAuth uses the existing trusted-login URL validator": "automaticOAuthUrlOpened" in settings and "openCurrentLoginUrl();" in settings and "isTrustedLoginUrl(currentLoginUrl)" in settings,
     "API-key entry is hidden": "apiKeyInput.setVisibility(View.GONE);" in settings and "apiKeyLoginButton.setVisibility(View.GONE);" in settings,
     "ChatGPT login guard explains runtime prerequisite": "R.string.account_runtime_required" in settings,
+    "Russian-only architecture contract replaces upstream multilingual gate": "LiteGPT Russian-only locale selection contract is incomplete." in architecture and "English/German/Simplified Chinese resources or the device-language selection contract are incomplete." not in architecture,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
