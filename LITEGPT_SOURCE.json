@@ -21,5 +21,17 @@
   "integration": "checksum-pinned upstream release APK with deterministic manifest/resource rebranding and local signing",
   "buildStatus": "release-repackaging-verified",
   "deviceInstallTest": "not-yet-performed",
-  "sourceBuild": "blocked-by-upstream-private-runtime-backup-input"
+  "sourceBuild": "blocked-by-upstream-private-runtime-backup-input",
+  "sourceOverlay": {
+    "russianOnlyUi": {
+      "script": "scripts/litegpt/apply_russian_only.py",
+      "staticTests": "scripts/litegpt/test_russian_only.py",
+      "status": "source-overlay-added; CI-verification-enabled; not-in-current-release-apk"
+    },
+    "chatGptSignIn": {
+      "guard": "requires Codex runtime READY before starting ChatGPT OAuth",
+      "troubleshooting": "docs/OPENAI_SIGNIN_TROUBLESHOOTING_RU.md",
+      "status": "source-overlay-added; not-in-current-release-apk"
+    }
+  }
 }
