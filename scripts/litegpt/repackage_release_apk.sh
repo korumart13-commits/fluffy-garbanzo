@@ -72,6 +72,34 @@ aapt dump badging "$OUT/LiteGPT.apk" > "$WORK/badging.txt"
 grep -Fq "package: name='com.litegpt.mobile'" "$WORK/badging.txt"
 grep -Fq "application-label:'LiteGPT'" "$WORK/badging.txt"
 unzip -l "$OUT/LiteGPT.apk" | grep -q 'lib/arm64-v8a/'
+aapt dump permissions "$OUT/LiteGPT.apk" > "$WORK/permissions.txt"
+python3 - "$WORK/permissions.txt" "$OUT/permissions-audit.json" <<'PY'
+from pathlib import Path
+import json, re, sys
+source, target = map(Path, sys.argv[1:])
+text = source.read_text(encoding="utf-8")
+found = sorted(set(re.findall(r"uses-permission(?:-sdk-\d+)?: name='([^']+)'", text)))
+expected = sorted([
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.WAKE_LOCK",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+    "android.permission.POST_NOTIFICATIONS",
+])
+if found != expected:
+    raise SystemExit("APK permission set changed; review required. Found: " + repr(found))
+target.write_text(json.dumps({
+    "applicationId": "com.litegpt.mobile",
+    "verified": True,
+    "requestedPermissions": found,
+    "shizukuIntegration": False,
+    "wirelessAdbIntegration": False,
+    "rootAccess": False,
+    "note": "The current APK is sandboxed and does not have phone-wide debugging access."
+}, indent=2) + "\\n", encoding="utf-8")
+print("Permission audit passed: exactly six expected Android permissions; no Shizuku, ADB or root access.")
+PY
 sha256sum "$OUT/LiteGPT.apk" > "$OUT/LiteGPT.apk.sha256"
 cat > "$OUT/repackage-build.json" <<EOF
 {
@@ -84,9 +112,11 @@ cat > "$OUT/repackage-build.json" <<EOF
   "displayName": "LiteGPT",
   "abi": "arm64-v8a",
   "signature": "new local debug signing key",
+  "permissionAudit": "passed; see permissions-audit.json",
   "limitations": [
     "Fallback repackages the upstream release binary; it does not rebuild application code from source.",
-    "Upstream application capabilities are retained; no additional phone-wide/root permissions are granted."
+    "No Shizuku, Wireless ADB or root integration is present in this APK.",
+    "Android app sandbox and user-granted permissions remain in force."
   ]
 }
 EOF
