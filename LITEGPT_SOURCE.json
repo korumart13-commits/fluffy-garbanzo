@@ -26,12 +26,17 @@
     "russianOnlyUi": {
       "script": "scripts/litegpt/apply_russian_only.py",
       "staticTests": "scripts/litegpt/test_russian_only.py",
-      "status": "source-overlay-added; CI-verification-enabled; not-in-current-release-apk"
+      "status": "source-overlay-updated; CI-pending; not-in-current-release-apk"
     },
     "chatGptSignIn": {
-      "guard": "requires Codex runtime READY before starting ChatGPT OAuth",
-      "troubleshooting": "docs/OPENAI_SIGNIN_TROUBLESHOOTING_RU.md",
-      "status": "source-overlay-added; not-in-current-release-apk"
+      "automaticRuntimeStart": "MainActivity starts Codex runtime on app launch",
+      "authentication": "automatic ChatGPT OAuth after runtime READY; first login requires official browser consent",
+      "apiKeyEntry": "hidden; not required for ChatGPT OAuth",
+      "trustedLoginHosts": [
+        "openai.com",
+        "chatgpt.com"
+      ],
+      "status": "source-overlay-updated; CI-pending; not-in-current-release-apk"
     }
   }
 }
