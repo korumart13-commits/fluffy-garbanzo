@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Static contract tests for the Russian-only LiteGPT source overlay."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+def read(rel):
+    p = root / rel
+    if not p.is_file():
+        raise SystemExit(f"Missing expected source file: {rel}")
+    return p.read_text(encoding="utf-8")
+
+ui = read("modules/core/src/main/java/de/agentcodi/core/UiLanguage.java")
+app_language = read("app/src/main/java/de/agentcodi/app/AppLanguage.java")
+settings = read("app/src/main/java/de/agentcodi/app/SettingsActivity.java")
+locales = read("app/src/main/res/xml/locales_config.xml")
+ru = read("app/src/main/res/values-ru/strings.xml")
+
+checks = {
+    "Russian locale exists in language model": 'RUSSIAN("russian", "ru")' in ui,
+    "Russian BCP-47 locale resolves": '"ru".equals(locale.getLanguage())' in ui,
+    "App always selects Russian": "return UiLanguage.RUSSIAN;" in app_language,
+    "Only Russian appears in the settings picker": "new UiLanguage[] { UiLanguage.RUSSIAN }" in settings,
+    "Android locale picker only declares Russian": locales.count('<locale android:name="ru" />') == 1 and '<locale android:name="en" />' not in locales and '<locale android:name="de" />' not in locales,
+    "Russian locale resources exist": "Язык приложения" in ru and "Русский" in ru,
+    "ChatGPT login explains that runtime must be started": "R.string.account_runtime_required" in settings,
+}
+failed = [name for name, ok in checks.items() if not ok]
+for name, ok in checks.items():
+    print(("PASS" if ok else "FAIL") + ": " + name)
+if failed:
+    raise SystemExit(f"{len(failed)} Russian-only source checks failed")
+print(f"All {len(checks)} Russian-only source checks passed.")
