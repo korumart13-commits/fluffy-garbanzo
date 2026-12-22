@@ -25,12 +25,22 @@ jobs:
     steps:
       - name: Checkout LiteGPT
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Verify Russian-only source overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ./scripts/litegpt/apply_branding.py ./upstream/AGENTCODI-Package-Edition
+          python3 ./scripts/litegpt/apply_russian_only.py ./upstream/AGENTCODI-Package-Edition
+          python3 ./scripts/litegpt/test_russian_only.py ./upstream/AGENTCODI-Package-Edition
 
       - name: Configure Android build tools
         shell: bash
