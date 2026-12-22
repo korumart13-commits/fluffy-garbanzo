@@ -19,7 +19,7 @@
     }
   },
   "integration": "checksum-pinned upstream release APK with deterministic manifest/resource rebranding and local signing",
-  "buildStatus": "upstream-release-repackaging-verified; source-overlay-static-tests-passed; source-built-apk-pending",
+  "buildStatus": "upstream-release-repackaging-verified; source-overlay-static-tests-passed; source-build-retry-pending",
   "deviceInstallTest": "not-yet-performed",
   "sourceBuild": "blocked-by-upstream-private-runtime-backup-input",
   "sourceOverlay": {
@@ -30,13 +30,13 @@
     },
     "chatGptSignIn": {
       "automaticRuntimeStart": "MainActivity starts Codex runtime on app launch",
-      "authentication": "automatic ChatGPT OAuth after runtime READY; first login requires official browser consent",
+      "authentication": "MainActivity opens SettingsActivity for first-time sign-in; SettingsActivity starts ChatGPT OAuth after runtime READY; first login requires official browser consent",
       "apiKeyEntry": "hidden; not required for ChatGPT OAuth",
       "trustedLoginHosts": [
         "openai.com",
         "chatgpt.com"
       ],
-      "status": "source-overlay-updated; static-CI-passed; not-in-current-release-apk"
+      "status": "architecture-corrected-source-overlay; CI-validation-pending; not-in-current-release-apk"
     }
   }
 }
