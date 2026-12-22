@@ -1,6 +1,6 @@
 # LiteGPT
 
-LiteGPT is an Android-first coding and device-debugging workspace adapted from the upstream AGENTCODI Package Edition.
+LiteGPT is an Android-first coding workspace adapted from the upstream AGENTCODI Package Edition. Device-debugging extensions are planned but are not yet present in the current APK.
 
 ## Included development tools
 
@@ -11,7 +11,7 @@ LiteGPT is an Android-first coding and device-debugging workspace adapted from t
 
 ## Android access
 
-LiteGPT uses Android's supported permission model. Shizuku or Wireless ADB can extend device operations where supported; root remains optional and cannot be granted by an ordinary app. The repackaged APK does not add privileged access or bypass Android's permission boundaries.
+LiteGPT uses Android's supported permission model. The current repackaged APK has no Shizuku or Wireless ADB integration and no root access; its terminal is confined to the app's Android sandbox. Shizuku and user-authorized Wireless ADB are future source-build milestones, not current features. Root cannot be granted by an ordinary app. See [the Android diagnostics roadmap](docs/ANDROID_DIAGNOSTICS_ROADMAP_RU.md).
 
 ## Upstream and build provenance
 
